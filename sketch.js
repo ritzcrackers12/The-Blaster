@@ -171,7 +171,8 @@ class Particle {
 // ─── Setup ───────────────────────────────────
 
 function setup() {
-  createCanvas(windowWidth, windowHeight);
+  const cnv = createCanvas(window.innerWidth, window.innerHeight);
+  cnv.position(0, 0);
   liveX = frozenX = width / 2;
   liveY = frozenY = height / 2;
   video = createCapture(VIDEO, { flipped: true });
@@ -188,7 +189,7 @@ function setup() {
 }
 
 function windowResized() {
-  resizeCanvas(windowWidth, windowHeight);
+  resizeCanvas(window.innerWidth, window.innerHeight);
 }
 
 // ─── Draw ────────────────────────────────────
