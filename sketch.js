@@ -37,8 +37,12 @@ let freezeTimer = 0;
 
 let poseLabel = "POINT & FLASH PALM";
 
-let liveX = 320, liveY = 240;
-let frozenX = 320, frozenY = 240;
+let liveX = 0, liveY = 0;
+let frozenX = 0, frozenY = 0;
+
+// Map hand coords from video space → full-page canvas
+function sx(x) { return video && video.width ? (x / video.width) * width : x; }
+function sy(y) { return video && video.height ? (y / video.height) * height : y; }
 
 // ─── Detection ───────────────────────────────
 
@@ -167,7 +171,9 @@ class Particle {
 // ─── Setup ───────────────────────────────────
 
 function setup() {
-  createCanvas(640, 480);
+  createCanvas(windowWidth, windowHeight);
+  liveX = frozenX = width / 2;
+  liveY = frozenY = height / 2;
   video = createCapture(VIDEO, { flipped: true });
   video.size(640, 480);
   video.hide();
@@ -179,6 +185,10 @@ function setup() {
   }
   tryInit();
   for (let i=0;i<4;i++) targets.push(new Target());
+}
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
 }
 
 // ─── Draw ────────────────────────────────────
@@ -215,10 +225,10 @@ function draw() {
 
   } else if (aimState === "IDLE") {
     poseLabel = "POINT & FLASH PALM";
-    // Track live gun hand
-    if (gunKP && gunKP[8]) {
-      liveX = gunKP[8].x;
-      liveY = gunKP[8].y;
+    // Track live gun hand (map from video → canvas)
+    if (gunKP && gunKP[8] && video) {
+      liveX = sx(gunKP[8].x);
+      liveY = sy(gunKP[8].y);
     }
     // Palm flash → freeze everything
     if (palmKP) {
@@ -414,9 +424,9 @@ function drawHandSkeleton(kp) {
   push();
   stroke(255,255,255,30); strokeWeight(1);
   for (let [a,b] of conn)
-    if (kp[a]&&kp[b]) line(kp[a].x,kp[a].y,kp[b].x,kp[b].y);
+    if (kp[a]&&kp[b]) line(sx(kp[a].x),sy(kp[a].y),sx(kp[b].x),sy(kp[b].y));
   fill(255,255,255,60); noStroke();
   for (let i of [4,8,12,16,20])
-    if (kp[i]) ellipse(kp[i].x,kp[i].y,6);
+    if (kp[i]) ellipse(sx(kp[i].x),sy(kp[i].y),6);
   pop();
 }
